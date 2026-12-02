@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaQuest 60</title>
+  <style>
+    :root {
+      --bg: #eef4ff;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --danger: #e11d48;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Màn hình mở đầu sạch sẽ, không chữ dài dòng */
+    .splash {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: radial-gradient(circle at top, #dbeafe, #eef4ff 65%);
+      padding: 24px;
+    }
+
+    .splash-orb {
+      width: 114px;
+      height: 114px;
+      border-radius: 34px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      font-size: 2.3rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 36px rgba(37, 99, 235, 0.28);
+      animation: floaty 2.4s ease-in-out infinite;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      border: none;
+      padding: 16px 40px;
+      border-radius: 999px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+    }
+
+    .app {
+      display: none;
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    .app.active {
+      display: block;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-soft:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-sound {
+      background: #0ea5e9;
+      color: #fff;
+    }
+
+    .btn-sound:hover {
+      background: #0284c7;
+    }
+
+    .stage-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stage-pill {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .stage-pill.current {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .stage-pill.locked {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    .stage-pill.upcoming {
+      opacity: 0.65;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stage-title {
+      font-size: 1.22rem;
+      font-weight: 900;
+    }
+
+    .progress-wrap {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.25s ease;
+    }
+
+    .prompt-box {
+      background: #f8fafc;
+      border: 2px solid #dbeafe;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .big-word {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+
+    .ipa {
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .funny-line {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+    }
+
+    .opt {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+
+    .opt.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .opt.wrong {
+      background: #ffe4e6;
+      border-color: #e11d48;
+      color: #881337;
+    }
+
+    /* Game 2: Gỡ bom từ vựng */
+    .bomb-arena {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bomb-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 2px solid #475569;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.14s;
+    }
+
+    .bomb-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: #0f172a;
+      transform: translateY(-2px);
+    }
+
+    .bomb-btn.defused {
+      background: #dcfce7;
+      color: #14532d;
+      border-color: #16a34a;
+    }
+
+    .bomb-btn.boom {
+      background: #fecdd3;
+      color: #881337;
+      border-color: #e11d48;
+    }
+
+    /* Game 3: Vượt chướng ngại vật */
+    .hurdle-stage {
+      position: relative;
+      height: 165px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 66%, #86efac 66%, #4ade80 100%);
+      border: 2px solid #7dd3fc;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .runner {
+      position: absolute;
+      bottom: 42px;
+      left: 36px;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 12px;
+      transition: bottom 0.25s ease, left 0.3s ease;
+    }
+
+    .runner.jump {
+      bottom: 100px;
+      left: 165px;
+    }
+
+    .blocker {
+      position: absolute;
+      bottom: 42px;
+      right: 36px;
+      background: #e11d48;
+      color: #fff;
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 12px;
+    }
+
+    /* Game 4: Bắt sóng nghe */
+    .radar-box {
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      color: #ecfdf5;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .wave-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 36px;
+    }
+
+    .wave-bar {
+      width: 7px;
+      border-radius: 999px;
+      background: #6ee7b7;
+      animation: pulseBar 0.9s ease-in-out infinite;
+    }
+
+    .wave-bar:nth-child(1) { height: 40%; animation-delay: 0s; }
+    .wave-bar:nth-child(2) { height: 85%; animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { height: 60%; animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { height: 95%; animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { height: 50%; animation-delay: 0.6s; }
+
+    @keyframes pulseBar {
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1.1); }
+    }
+
+    /* Game 5: Câu cá */
+    .pond {
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fef08a 0%, #fef08a 26%, #0284c7 26%, #0369a1 100%);
+      border: 2px solid #38bdf8;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .lure {
+      display: inline-block;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .fish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .fish {
+      background: #ffffff;
+      color: #0c4a6e;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 14px 10px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.14s;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .fish:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      background: #e0f2fe;
+    }
+
+    .fish.caught {
+      background: #bbf7d0;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    /* Game 6: Xếp mảnh ghép từ */
+    .slot-box {
+      min-height: 54px;
+      background: #fff;
+      border: 2px dashed #60a5fa;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #1e3a8a;
+    }
+
+    .tile-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .char-tile {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 900;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .char-tile:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      margin-top: 14px;
+      min-height: 26px;
+      font-weight: 800;
+    }
+
+    .ok { color: var(--success); }
+    .err { color: var(--danger); }
+
+    .done-box {
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    .done-score {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin: 12px 0 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Màn hình vào web sạch sẽ, không chữ dài dòng -->
+  <div id="splash" class="splash">
+    <div class="splash-orb">60</div>
+    <button class="btn-start" onclick="enterApp()">Bắt đầu</button>
+  </div>
+
+  <div id="app" class="app">
+    <div class="topbar">
+      <div class="badges">
+        <div class="badge">⭐ <span id="hudScore">0</span></div>
+        <div class="badge">🎯 <span id="hudAnswered">0</span>/60</div>
+        <div class="badge">🔊 <span id="hudVoice">Auto</span></div>
+      </div>
+      <button class="btn btn-soft" onclick="resetAll()">Chơi lại từ đầu</button>
+    </div>
+
+    <div class="stage-strip" id="stageStrip"></div>
+    <div class="card" id="stageCard"></div>
+  </div>
+
+  <script>
+    // ==================== ÂM THANH & PHÁT ÂM ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = "sine", delay = 0, gainPeak = 0.14) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const sfx = {
+      cast() {
+        playTone(520, 0.08, "triangle", 0, 0.12);
+        playTone(760, 0.1, "sine", 0.07, 0.12);
+      },
+      catchFish() {
+        playTone(587.33, 0.09, "triangle", 0, 0.16);
+        playTone(783.99, 0.09, "triangle", 0.08, 0.16);
+        playTone(1046.5, 0.18, "sine", 0.16, 0.18);
+      },
+      splashMiss() {
+        playTone(320, 0.11, "sawtooth", 0, 0.09);
+        playTone(210, 0.16, "sine", 0.09, 0.11);
+      },
+      jumpOk() {
+        playTone(340, 0.08, "triangle", 0, 0.14);
+        playTone(540, 0.09, "triangle", 0.07, 0.14);
+        playTone(820, 0.14, "sine", 0.14, 0.15);
+      },
+      defuseOk() {
+        playTone(660, 0.08, "sine", 0, 0.15);
+        playTone(990, 0.16, "triangle", 0.08, 0.16);
+      },
+      radarLock() {
+        playTone(740, 0.08, "sine", 0, 0.14);
+        playTone(880, 0.08, "sine", 0.07, 0.14);
+        playTone(1108.73, 0.16, "triangle", 0.14, 0.16);
+      },
+      wrong() {
+        playTone(210, 0.15, "sawtooth", 0, 0.11);
+        playTone(145, 0.2, "sawtooth", 0.12, 0.11);
+      },
+      stageClear() {
+        playTone(523.25, 0.1, "triangle", 0, 0.16);
+        playTone(659.25, 0.1, "triangle", 0.1, 0.16);
+        playTone(783.99, 0.1, "triangle", 0.2, 0.16);
+        playTone(1046.5, 0.28, "sine", 0.3, 0.18);
+      }
+    };
+
+    let cachedVoice = null;
+    function pickEnglishVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      cachedVoice =
+        voices.find(v => /en[-_](US|GB)/i.test(v.lang) && /natural|google|microsoft|samantha/i.test(v.name)) ||
+        voices.find(v => /^en[-_]/i.test(v.lang)) ||
+        null;
+      document.getElementById("hudVoice").textContent = cachedVoice ? cachedVoice.lang : "TTS";
+      return cachedVoice;
+    }
+
+    if ("speechSynthesis" in window) {
+      pickEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = () => pickEnglishVoice();
+    }
+
+    function speakEn(text) {
+      if (!text || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const v = cachedVoice || pickEnglishVoice();
+        if (v) utter.voice = v;
+        utter.lang = (v && v.lang) || "en-US";
+        utter.rate = 0.92;
+        utter.pitch = 1.04;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // ==================== 60 CÂU TỪ DỄ ĐẾN KHÓ ====================
+    const easy20 = [
+      { en: "cat", ipa: "/kæt/", vi: "con mèo", joke: "Boss ở nhà hay nằm ngửa ăn vạ nè!" },
+      { en: "dog", ipa: "/dɒɡ/", vi: "con chó", joke: "Vẫy đuôi nhiệt tình hơn cả fan cứng!" },
+      { en: "sun", ipa: "/sʌn/", vi: "mặt trời", joke: "Cục sưởi khổng lồ trên bầu trời!" },
+      { en: "moon", ipa: "/muːn/", vi: "mặt trăng", joke: "Đèn ngủ bật sáng mỗi đêm!" },
+      { en: "book", ipa: "/bʊk/", vi: "quyển sách", joke: "Mở ra là có tri thức, gấp lại là dễ ngủ!" },
+      { en: "pen", ipa: "/pen/", vi: "cây bút", joke: "Vũ khí bí mật lúc làm bài kiểm tra!" },
+      { en: "fish", ipa: "/fɪʃ/", vi: "con cá", joke: "Bơi lội tung tăng dưới nước!" },
+      { en: "bird", ipa: "/bɜːd/", vi: "con chim", joke: "Không cần vé máy bay vẫn bay vèo vèo!" },
+      { en: "cake", ipa: "/keɪk/", vi: "cái bánh", joke: "Nhìn là muốn quên luôn chế độ giảm cân!" },
+      { en: "milk", ipa: "/mɪlk/", vi: "sữa", joke: "Thức uống trắng trẻo giàu canxi!" },
+      { en: "water", ipa: "/ˈwɔː.tər/", vi: "nước", joke: "Uống đủ mỗi ngày cho da bớt khô!" },
+      { en: "happy", ipa: "/ˈhæp.i/", vi: "vui vẻ", joke: "Cười toe toét như được cộng thêm 10 điểm!" },
+      { en: "fast", ipa: "/fɑːst/", vi: "nhanh", joke: "Nhanh như chớp khi sắp hết giờ nộp bài!" },
+      { en: "slow", ipa: "/sləʊ/", vi: "chậm", joke: "Rề rà như Wi-Fi lúc tải file nặng!" },
+      { en: "big", ipa: "/bɪɡ/", vi: "to lớn", joke: "Khổng lồ vượt cả mong đợi!" },
+      { en: "small", ipa: "/smɔːl/", vi: "nhỏ bé", joke: "Xíu xiu nằm gọn trong lòng bàn tay!" },
+      { en: "hot", ipa: "/hɒt/", vi: "nóng", joke: "Nóng bỏng tay như trà sữa vừa pha!" },
+      { en: "cold", ipa: "/kəʊld/", vi: "lạnh", joke: "Lạnh run người như gió mùa về!" },
+      { en: "sleep", ipa: "/sliːp/", vi: "ngủ", joke: "Món khoái khẩu nhất của cú đêm!" },
+      { en: "run", ipa: "/rʌn/", vi: "chạy", joke: "Nước rút thần tốc khi trễ giờ!" }
+    ];
+
+    const medium20 = [
+      { en: "habit", ipa: "/ˈhæb.ɪt/", vi: "thói quen", joke: "Lặp lại riết thành bản năng!" },
+      { en: "focus", ipa: "/ˈfəʊ.kəs/", vi: "tập trung", joke: "Bật chế độ không xao nhãng!" },
+      { en: "review", ipa: "/rɪˈvjuː/", vi: "ôn tập", joke: "Ôn sớm đỡ toát mồ hôi sát ngày thi!" },
+      { en: "skill", ipa: "/skɪl/", vi: "kỹ năng", joke: "Càng mài càng bén!" },
+      { en: "goal", ipa: "/ɡəʊl/", vi: "mục tiêu", joke: "Có đích ngắm mới không chạy lòng vòng!" },
+      { en: "effort", ipa: "/ˈef.ət/", vi: "nỗ lực", joke: "Mỗi giọt mồ hôi đều có giá trị!" },
+      { en: "deadline", ipa: "/ˈded.laɪn/", vi: "hạn chót", joke: "Con quái vật khiến ai cũng gõ phím nhanh!" },
+      { en: "project", ipa: "/ˈprɒdʒ.ekt/", vi: "dự án", joke: "Công trình tâm huyết của cả đội!" },
+      { en: "solution", ipa: "/səˈluː.ʃən/", vi: "giải pháp", joke: "Chìa khóa mở nút thắt khó nhằn!" },
+      { en: "benefit", ipa: "/ˈben.ɪ.fɪt/", vi: "lợi ích", joke: "Phần thưởng xứng đáng khi làm đúng!" },
+      { en: "improve", ipa: "/ɪmˈpruːv/", vi: "cải thiện", joke: "Hôm nay xịn hơn hôm qua một chút!" },
+      { en: "prepare", ipa: "/prɪˈpeər/", vi: "chuẩn bị", joke: "Có chuẩn bị trước thì không sợ bất ngờ!" },
+      { en: "present", ipa: "/prɪˈzent/", vi: "thuyết trình", joke: "Lên sân khấu nói lưu loát cực ngầu!" },
+      { en: "result", ipa: "/rɪˈzʌlt/", vi: "kết quả", joke: "Trái ngọt sau chuỗi ngày cày cuốc!" },
+      { en: "advice", ipa: "/ədˈvaɪs/", vi: "lời khuyên", joke: "Kim chỉ nam hữu ích đúng lúc!" },
+      { en: "choice", ipa: "/tʃɔɪs/", vi: "sự lựa chọn", joke: "Chọn khôn khéo mở ra đường đi sáng!" },
+      { en: "success", ipa: "/səkˈses/", vi: "thành công", joke: "Cán đích rực rỡ đầy tự hào!" },
+      { en: "knowledge", ipa: "/ˈnɒl.ɪdʒ/", vi: "kiến thức", joke: "Kho báu mang đi đâu cũng không nặng!" },
+      { en: "challenge", ipa: "/ˈtʃæl.ɪndʒ/", vi: "thử thách", joke: "Vượt qua là lên trình thấy rõ!" },
+      { en: "confident", ipa: "/ˈkɒn.fɪ.dənt/", vi: "tự tin", joke: "Ngẩng cao đầu làm chủ cuộc chơi!" }
+    ];
+
+    const hard20 = [
+      { en: "persevere", ipa: "/ˌpɜː.sɪˈvɪər/", vi: "kiên trì bền bỉ", joke: "Gặp sóng gió vẫn không buông tay!" },
+      { en: "breakthrough", ipa: "/ˈbreɪk.θruː/", vi: "bứt phá", joke: "Một bước nhảy vọt làm cả ao ngỡ ngàng!" },
+      { en: "adaptable", ipa: "/əˈdæp.tə.bəl/", vi: "dễ thích nghi", joke: "Đổi gió kiểu gì cũng bắt nhịp nhanh!" },
+      { en: "insightful", ipa: "/ˈɪn.saɪt.fəl/", vi: "sâu sắc", joke: "Nhìn một thấy mười cực sắc bén!" },
+      { en: "ambitious", ipa: "/æmˈbɪʃ.əs/", vi: "hoài bão lớn", joke: "Ngắm tới tầng mây cao chứ không đùa!" },
+      { en: "versatile", ipa: "/ˈvɜː.sə.taɪl/", vi: "đa năng", joke: "Vai trò nào cũng cân đẹp!" },
+      { en: "resilient", ipa: "/rɪˈzɪl.i.ənt/", vi: "kiên cường phục hồi", joke: "Bật dậy mạnh mẽ sau mọi cú vấp!" },
+      { en: "innovative", ipa: "/ˈɪn.ə.veɪ.tɪv/", vi: "đổi mới sáng tạo", joke: "Ý tưởng tươi mới lạ mắt!" },
+      { en: "negotiate", ipa: "/nɪˈɡəʊ.ʃi.eɪt/", vi: "đàm phán", joke: "Thương lượng khéo léo win-win!" },
+      { en: "prioritize", ipa: "/praɪˈɒr.ə.taɪz/", vi: "ưu tiên", joke: "Việc quan trọng xếp lên hàng đầu!" },
+      { en: "efficient", ipa: "/ɪˈfɪʃ.ənt/", vi: "hiệu quả cao", joke: "Ít tốn sức mà ra kết quả đỉnh!" },
+      { en: "collaborate", ipa: "/kəˈlæb.ə.reɪt/", vi: "cộng tác", joke: "Đồng lòng một nhịp là xong việc lớn!" },
+      { en: "evaluate", ipa: "/ɪˈvæl.ju.eɪt/", vi: "đánh giá", joke: "Soi kỹ từng chi tiết trước khi chốt!" },
+      { en: "motivate", ipa: "/ˈməʊ.tɪ.veɪt/", vi: "truyền động lực", joke: "Tiếp lửa năng lượng cho cả đội!" },
+      { en: "strategy", ipa: "/ˈstræt.ə.dʒi/", vi: "chiến lược", joke: "Nước cờ tính trước vài bước!" },
+      { en: "curiosity", ipa: "/ˌkjʊə.riˈɒs.ə.ti/", vi: "tính tò mò", joke: "Thắc mắc tới cùng để hiểu tận gốc!" },
+      { en: "initiative", ipa: "/ɪˈnɪʃ.ə.tɪv/", vi: "chủ động", joke: "Không đợi nhắc mới làm!" },
+      { en: "articulate", ipa: "/ɑːˈtɪk.jə.lət/", vi: "diễn đạt rõ ràng", joke: "Nói đâu trúng đó, nghe là hiểu ngay!" },
+      { en: "accountable", ipa: "/əˈkaʊn.tə.bəl/", vi: "chịu trách nhiệm", joke: "Dám làm dám nhận cực chuẩn!" },
+      { en: "mastery", ipa: "/ˈmɑː.stər.i/", vi: "sự thành thạo", joke: "Làm chủ trọn vẹn kỹ năng!" }
+    ];
+
+    // 6 phần tách biệt — mỗi phần 1 trò chơi/kiểu thử thách, hết phần tự khóa và chuyển phần tiếp theo
+    const STAGES = [
+      { id: 0, name: "P1 · Đoán vui (1-10)", mode: "quiz", items: easy20.slice(0, 10) },
+      { id: 1, name: "P2 · Gỡ bom (11-20)", mode: "bomb", items: easy20.slice(10, 20) },
+      { id: 2, name: "P3 · Vượt rào (21-30)", mode: "hurdle", items: medium20.slice(0, 10) },
+      { id: 3, name: "P4 · Bắt sóng (31-40)", mode: "radar", items: medium20.slice(10, 20) },
+      { id: 4, name: "P5 · Câu cá (41-50)", mode: "fish", items: hard20.slice(0, 10) },
+      { id: 5, name: "P6 · Ráp chữ (51-60)", mode: "puzzle", items: hard20.slice(10, 20) }
+    ];
+
+    let state = {
+      score: 0,
+      currentStage: 0,
+      qIndex: 0,
+      lockedStages: [],
+      answeredCount: 0,
+      finishedAll: false
+    };
+
+    let currentChoices = [];
+    let currentFishList = [];
+    let builtLetters = [];
+    let inputLocked = false;
+
+    function enterApp() {
+      getAudioCtx();
+      pickEnglishVoice();
+      document.getElementById("splash").style.display = "none";
+      document.getElementById("app").classList.add("active");
+      renderAll();
+    }
+
+    function resetAll() {
+      state = {
+        score: 0,
+        currentStage: 0,
+        qIndex: 0,
+        lockedStages: [],
+        answeredCount: 0,
+        finishedAll: false
+      };
+      renderAll();
+    }
+
+    function allVocabPool() {
+      return [...easy20, ...medium20, ...hard20];
+    }
+
+    function makeChoices(targetItem) {
+      const pool = allVocabPool().filter(x => x.en !== targetItem.en);
+      const distractors = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+      return [targetItem, ...distractors].sort(() => Math.random() - 0.5);
+    }
+
+    function renderStrip() {
+      const strip = document.getElementById("stageStrip");
+      strip.innerHTML = "";
+      STAGES.forEach(st => {
+        const div = document.createElement("div");
+        const isLocked = state.lockedStages.includes(st.id);
+        const isCurrent = !state.finishedAll && state.currentStage === st.id;
+        div.className = "stage-pill " + (isLocked ? "locked" : isCurrent ? "current" : "upcoming");
+        div.textContent = (isLocked ? "🔒 " : isCurrent ? "▶ " : "") + st.name;
+        strip.appendChild(div);
+      });
+    }
+
+    function renderHud() {
+      document.getElementById("hudScore").textContent = state.score;
+      document.getElementById("hudAnswered").textContent = state.answeredCount;
+    }
+
+    function renderAll() {
+      renderHud();
+      renderStrip();
+      const card = document.getElementById("stageCard");
+
+      if (state.finishedAll) {
+        card.innerHTML = `
+          <div class="done-box">
+            <div class="big-word">60 / 60</div>
+            <div class="done-score">⭐ ${state.score}</div>
+            <button class="btn" onclick="resetAll()">Chơi lại từ đầu</button>
+          </div>
+        `;
+        return;
+      }
+
+      const stage = STAGES[state.currentStage];
+      const item = stage.items[state.qIndex];
+      const pct = Math.round(((state.qIndex + 1) / stage.items.length) * 100);
+      inputLocked = false;
+
+      if (stage.mode === "quiz") {
+        currentChoices = makeChoices(item);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">${state.qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="prompt-box">
+            <div class="big-word">${item.en}</div>
+            <div class="ipa">${item.ipa}</div>
+            <div class="funny-line">${item.joke}</div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe phát âm</button>
+            </div>
+          </div>
+          <div class="opts">
+            ${currentChoices.map((c, idx) => `
+              <button class="opt" id="opt_${idx}" onclick="answerQuiz(${idx})">${c.vi}</button>
+            `).join("")}
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+        speakEn(item.en);
+      } else if (stage.mode === "bomb") {
+        currentChoices = makeChoices(item);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">${state.qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="bomb-arena">
+            <div>
+              <div style="font-weight:900; font-size:1.15rem;">💣 ${item.vi}</div>
+              <div style="opacity:0.85; font-size:0.92rem; margin-top:4px;">${item.joke}</div>
+            </div>
+            <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe từ</button>
+          </div>
+          <div class="opts">
+            ${currentChoices.map((c, idx) => `
+              <button class="bomb-btn" id="bomb_${idx}" onclick="answerBomb(${idx})">🧨 ${c.en}</button>
+            `).join("")}
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+      } else if (stage.mode === "hurdle") {
+        currentChoices = makeChoices(item);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">${state.qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="hurdle-stage">
+            <div class="runner" id="runner">🏃</div>
+            <div class="blocker" id="blocker">🚧 ${item.vi}</div>
+          </div>
+          <div class="prompt-box" style="padding:14px; margin-bottom:14px;">
+            <div class="funny-line">${item.joke}</div>
+            <div style="margin-top:10px;">
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe gợi ý</button>
+            </div>
+          </div>
+          <div class="opts">
+            ${currentChoices.map((c, idx) => `
+              <button class="opt" id="opt_${idx}" onclick="answerHurdle(${idx})">${c.en}</button>
+            `).join("")}
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+      } else if (stage.mode === "radar") {
+        currentChoices = makeChoices(item);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">${state.qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="radar-box">
+            <div>
+              <div style="font-weight:900; font-size:1.1rem;">📡 FM ${(90 + state.qIndex * 1.3).toFixed(1)} MHz</div>
+              <div style="opacity:0.9; font-size:0.92rem; margin-top:4px;">${item.joke}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="wave-bars">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="wave-bar"></div><div class="wave-bar"></div>
+              </div>
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Phát sóng</button>
+            </div>
+          </div>
+          <div class="opts">
+            ${currentChoices.map((c, idx) => `
+              <button class="opt" id="opt_${idx}" onclick="answerRadar(${idx})">${c.en} — ${c.vi}</button>
+            `).join("")}
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+        speakEn(item.en);
+      } else if (stage.mode === "fish") {
+        currentFishList = makeChoices(item);
+        sfx.cast();
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">${state.qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="pond">
+            <div class="lure">🎣 ${item.vi}</div>
+            <div class="fish-grid">
+              ${currentFishList.map((f, idx) => `
+                <button class="fish" id="fish_${idx}" onclick="answerFish(${idx})">🐟 ${f.en}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="prompt-box" style="padding:12px; margin-bottom:0;">
+            <div class="funny-line">${item.joke}</div>
+            <div style="margin-top:10px;">
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe tiếng cá</button>
+            </div>
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+      } else if (stage.mode === "puzzle") {
+        builtLetters = [];
+        const chars = item.en.split("").map((ch, idx) => ({ ch, idx })).sort(() => Math.random() - 0.5);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">${state.qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="prompt-box" style="padding:16px; margin-bottom:14px;">
+            <div class="big-word" style="font-size:1.5rem;">${item.vi}</div>
+            <div class="funny-line">${item.joke}</div>
+            <div style="margin-top:10px;">
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe gợi ý</button>
+            </div>
+          </div>
+          <div class="slot-box" id="slotBox"></div>
+          <div class="tile-bank" id="tileBank">
+            ${chars.map(obj => `
+              <button class="char-tile" onclick="pickChar('${obj.ch}', this)">${obj.ch}</button>
+            `).join("")}
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" onclick="checkPuzzle()">Xác nhận</button>
+            <button class="btn btn-soft" onclick="renderAll()">Xóa xếp lại</button>
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+      }
+    }
+
+    function advanceQuestion(bonus) {
+      inputLocked = true;
+      state.score += bonus;
+      state.answeredCount += 1;
+      renderHud();
+
+      const stage = STAGES[state.currentStage];
+      setTimeout(() => {
+        if (state.qIndex + 1 < stage.items.length) {
+          state.qIndex += 1;
+          renderAll();
+        } else {
+          // Hết phần: khóa phần hiện tại và chuyển sang phần tiếp theo
+          if (!state.lockedStages.includes(stage.id)) {
+            state.lockedStages.push(stage.id);
+          }
+          sfx.stageClear();
+          if (state.currentStage + 1 < STAGES.length) {
+            state.currentStage += 1;
+            state.qIndex = 0;
+            renderAll();
+          } else {
+            state.finishedAll = true;
+            renderAll();
+          }
+        }
+      }, 750);
+    }
+
+    function answerQuiz(idx) {
+      if (inputLocked) return;
+      const target = STAGES[state.currentStage].items[state.qIndex];
+      const picked = currentChoices[idx];
+      const btn = document.getElementById("opt_" + idx);
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("correct");
+        speakEn(target.en);
+        playTone(680, 0.12, "triangle", 0, 0.14);
+        msg.className = "msg ok";
+        msg.textContent = `+10 · ${target.en} = ${target.vi}`;
+        advanceQuestion(10);
+      } else {
+        btn.classList.add("wrong");
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `✗ ${picked.vi}`;
+      }
+    }
+
+    function answerBomb(idx) {
+      if (inputLocked) return;
+      const target = STAGES[state.currentStage].items[state.qIndex];
+      const picked = currentChoices[idx];
+      const btn = document.getElementById("bomb_" + idx);
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("defused");
+        btn.textContent = `🛡️ ${picked.en}`;
+        sfx.defuseOk();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+12 · ${target.en}`;
+        advanceQuestion(12);
+      } else {
+        btn.classList.add("boom");
+        btn.textContent = `💥 ${picked.en}`;
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `💥 ${picked.en}`;
+      }
+    }
+
+    function answerHurdle(idx) {
+      if (inputLocked) return;
+      const target = STAGES[state.currentStage].items[state.qIndex];
+      const picked = currentChoices[idx];
+      const btn = document.getElementById("opt_" + idx);
+      const runner = document.getElementById("runner");
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("correct");
+        runner.classList.add("jump");
+        sfx.jumpOk();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+15 · ${target.en} (${target.ipa})`;
+        advanceQuestion(15);
+      } else {
+        btn.classList.add("wrong");
+        runner.classList.remove("jump");
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `✗ ${picked.en}`;
+      }
+    }
+
+    function answerRadar(idx) {
+      if (inputLocked) return;
+      const target = STAGES[state.currentStage].items[state.qIndex];
+      const picked = currentChoices[idx];
+      const btn = document.getElementById("opt_" + idx);
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("correct");
+        sfx.radarLock();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+18 · ${target.en} = ${target.vi}`;
+        advanceQuestion(18);
+      } else {
+        btn.classList.add("wrong");
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `✗ ${picked.en}`;
+      }
+    }
+
+    function answerFish(idx) {
+      if (inputLocked) return;
+      const target = STAGES[state.currentStage].items[state.qIndex];
+      const picked = currentFishList[idx];
+      const btn = document.getElementById("fish_" + idx);
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("caught");
+        btn.textContent = `🎣 ${picked.en}`;
+        sfx.catchFish();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+20 · ${target.en} = ${target.vi}`;
+        advanceQuestion(20);
+      } else {
+        sfx.splashMiss();
+        msg.className = "msg err";
+        msg.textContent = `💦 ${picked.en}`;
+      }
+    }
+
+    function pickChar(ch, btn) {
+      if (inputLocked) return;
+      btn.disabled = true;
+      builtLetters.push(ch);
+      playTone(540 + builtLetters.length * 45, 0.06, "sine", 0, 0.1);
+      document.getElementById("slotBox").textContent = builtLetters.join("");
+    }
+
+    function checkPuzzle() {
+      if (inputLocked) return;
+      const target = STAGES[state.currentStage].items[state.qIndex];
+      const guess = builtLetters.join("");
+      const msg = document.getElementById("msg");
+
+      if (guess.toLowerCase() === target.en.toLowerCase()) {
+        sfx.catchFish();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+25 · ${target.en} (${target.ipa})`;
+        advanceQuestion(25);
+      } else {
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `✗ ${guess || "..."}`;
+      }
+    }
+  </script>
+</body>
+</html>
